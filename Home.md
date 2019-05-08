@@ -1,1 +1,1 @@
-Welcome to the miniWeather wiki!
+* [A Practical Introduction to GPU Refactoring in Fortran with Directives for Climate](https://github.com/mrnorman/miniWeather/wiki/A-Practical-Introduction-to-GPU-Refactoring-in-Fortran-with-Directives-for-Climate)
