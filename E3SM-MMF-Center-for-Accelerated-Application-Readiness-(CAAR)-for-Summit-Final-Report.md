@@ -1,6 +1,9 @@
-# E3SM CAAR FINAL REPORT
-
-Matthew Norman (ORNL), Sarat Sreepathi (ORNL), Walter Hannah (LLNL), Benjamin Hillman (SNL), Christopher Jones (PNNL), Mark Taylor (SNL)
+* Matthew Norman (ORNL)
+* Sarat Sreepathi (ORNL)
+* Walter Hannah (LLNL)
+* Benjamin Hillman (SNL)
+* Christopher Jones (PNNL)
+* Mark Taylor (SNL)
 
 ## Table of Contents
 - [E3SM CAAR FINAL REPORT](#e3sm-caar-final-report)
