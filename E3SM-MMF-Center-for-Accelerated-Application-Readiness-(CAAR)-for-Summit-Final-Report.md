@@ -123,9 +123,38 @@ When a codebase has significant parallelism in the outer loops of the code, ofte
 do k = 1 , nlev
 do j = 1 , ny
 do i = 1 , nx
-
-
+  ! You can only apply an atomic statement that looks like: a=a+b
+  ! You must precompute RHS, b, before the atomic statement
+  tmp = (u(i,j,k) - u0(k))*factor_xy
+  !$acc atomic update
+  u_column(k) = u_column(k) + tmp
+enddo
+enddo
+enddo
 ```
+
+The other type of reduction we encountered was a prefix sum type reduction. These cases look like `array(k) = array(k+1) + [arithmetic]`. Since the ordering matters and the intermediate states are saved, this cannot be performed in parallel. There are parallel scan algorithms, but like parallel reductions, they are generally only efficient if they are over the entire array rather than over only some of the dimensions. In these cases, we chose to save the intermediate computations into an array, then fission the kernels, perform the prefix sum serially in the dimensions of the sum, and then continue in parallel after that. By minimizing the serial work as much as possible, the performance impact becomes minimal. 
+
+## Development of a pool allocator
+
+When we were investigating Managed Memory and discovered the PGI pool allocator was behaving sub-optimally in terms of performance, we decided to implement our own pool allocator in Fortran. We used the `c_loc()` and `c_f_pointer()` functions of the `iso_c_binding` Fortran 2003 specification to implement a pool allocator that could take a chunk of memory and cast it to arbitrary Fortran arrays of varying types and shapes. For the sake of simplicity, we used a stack-based implementation so we didn’t have to handle segmentation or worry about a true heap data structure. While this significantly improved allocation times when using Managed Memory, we did eventually discover that using Managed Memory significantly increased kernel launch overheads, and thus we weren’t able to use it. Therefore, this development is not a part of the final codebase, though we did document it on our project’s webpage.
+
+## Data Management
+
+When it comes to data management, it would be nice to be able to use a unified memory address space between the CPU and GPU DRAM. However, there are several reasons why this is not wise. First, we do not believe unified memory address spaces are portable at this time. To use a truly unified address space like that available on Summit, the code cannot run on any other GPU machine.
+
+Using the slightly more portable approach of CUDA Managed Memory (`cudaMallocManaged` in CUDA and `-ta=tesla,managed` in PGI), there are still some issues. First, the only compiler that even supports this is PGI, making it unportable. Second, it significantly increases the cost of allocations. For codes with significant workloads, this is often not a problem, but for codes that allocate often, they invariably have to create their own pool allocators to avoid the costs. On that note, PGI implements a pool allocator for managed memory, but in our experiments, it performed very poorly even tuning some of the available environment variables in runtime. The most problematic aspect of Managed Memory, however, was that in our experiments, it significantly increased kernel launch overheads. In some cases, gaps between kernels increased up to ten-fold. We believe this, again, is a symptom seen only when kernel runtimes are very small (order 5-10 microseconds at times) as we see in our code.
+
+Since we chose not to use Unified or Managed memory, we had to manage all data movement ourselves. Fortunately, PGI automatically generates data statements on a per-kernel basis in Fortran codes, making this situation easier. While the PGI-generated data statements were usually correct, there were a few cases where things went wrong. When Fortran functions return arrays, for instance, array temporaries were created and allocated on the GPU that generally caused the code to crash during runtime. We fixed this issue by transforming those functions into subroutines. Also, there were cases where a different index range is read from a variable than is written to that same variable, leading to confusion in the compiler; and in some cases, these were merely “created” rather than copied in and out. We fixed these on a case-by-case basis.
+
+We found we had to be careful in some cases with `copyout` because many kernels do not write to the entire variable inside the kernel. In those cases, a copyout clause is actually incorrect if you do not limit the indices. Therefore, to gain correctness in the intermediate port without having to look at the bounds being written to, we decided to simply “copy” most of the variables that were written to in order to avoid this possibility. Were there no parent data statements, this would lead to excessive copies from CPU to GPU, but we place all variables in parent data statements, causing OpenACC to ignore the per-kernel statements.
+ 
+Given we had over 200 kernels and even more variables to deal with, we decided it was impractical to try to determine which variables were read, write, and read-write in the data statements wrapping the entire main time stepping loop. Therefore, since there is so much computation in the time stepping loop, we simply used an `!$acc enter data copyin()` for all variables in the main time stepping loop before the loop and a corresponding `!$acc exit data copyout()` after the loop.
+
+Many of the subroutines have arrays local to that routine that need to be created and deallocated to avoid passing the data back and forth between kernels. In these cases, we use `!$acc enter data create()` at the subroutine beginning and `!$acc exit data delete()` at the end.
+
+The reason we use unstructured data statements instead of structured data statements will be illuminated in the next section; but in short, structured data statements do not allow the `async` clause, which we need.
+
 
 
 
