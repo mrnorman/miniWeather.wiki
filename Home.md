@@ -1,2 +1,2 @@
 * [A Practical Introduction to GPU Refactoring in Fortran with Directives for Climate](https://github.com/mrnorman/miniWeather/wiki/A-Practical-Introduction-to-GPU-Refactoring-in-Fortran-with-Directives-for-Climate)
-* [E3SM MMF Center for Accelerated Application Readiness, CAAR, for Summit Final Report] (https://github.com/mrnorman/miniWeather/wiki/E3SM-MMF-Center-for-Accelerated-Application-Readiness-(CAAR)-for-Summit-Final-Report)
+* <a href="https://github.com/mrnorman/miniWeather/wiki/E3SM-MMF-Center-for-Accelerated-Application-Readiness-(CAAR)-for-Summit-Final-Report">E3SM MMF Center for Accelerated Application Readiness, CAAR, for Summit Final Report</a>
