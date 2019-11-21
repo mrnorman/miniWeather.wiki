@@ -2,6 +2,42 @@
 
 Matthew Norman (ORNL), Sarat Sreepathi (ORNL), Walter Hannah (LLNL), Benjamin Hillman (SNL), Christopher Jones (PNNL), Mark Taylor (SNL)
 
+## Table of Contents
+- [E3SM CAAR FINAL REPORT](#e3sm-caar-final-report)
+- [Executive Summary](#executive-summary)
+- [Science Drivers](#science-drivers)
+- [Scientific Method](#scientific-method)
+- [Application Readiness Approach](#application-readiness-approach)
+  * [Creating a standalone version of the CRM for testing](#creating-a-standalone-version-of-the-crm-for-testing)
+  * [Creating a Robust Test Suite](#creating-a-robust-test-suite)
+  * [Responding to small per-node workloads](#responding-to-small-per-node-workloads)
+  * [Putting all CRM routines into modules](#putting-all-crm-routines-into-modules)
+  * [Moving data off the stack and allocating during runtime](#moving-data-off-the-stack-and-allocating-during-runtime)
+  * [Running valgrind and bounds tests on the CRM code](#running-valgrind-and-bounds-tests-on-the-crm-code)
+  * [Re-dimensioning CRM data to include an extra dimension](#re-dimensioning-crm-data-to-include-an-extra-dimension)
+  * [Exposing threading in a tightly nested manner](#exposing-threading-in-a-tightly-nested-manner)
+  * [Reducing the number of kernels](#reducing-the-number-of-kernels)
+  * [Handling disparate thread behavior from sub-cycling](#handling-disparate-thread-behavior-from-sub-cycling)
+  * [Introducing OpenACC Directives](#introducing-openacc-directives)
+  * [Handling various types of race conditions](#handling-various-types-of-race-conditions)
+  * [Development of a pool allocator](#development-of-a-pool-allocator)
+  * [Data Management](#data-management)
+  * [Reducing the impact of kernel launch overheads and GPU allocations](#reducing-the-impact-of-kernel-launch-overheads-and-gpu-allocations)
+  * [Kernel performance refactoring](#kernel-performance-refactoring)
+  * [Increasing kernel size](#increasing-kernel-size)
+  * [Optimizing MPI Tasks versus kernel size](#optimizing-mpi-tasks-versus-kernel-size)
+  * [Creating a custom mpirun script](#creating-a-custom-mpirun-script)
+  * [Debugging different aspects of the GPU port](#debugging-different-aspects-of-the-gpu-port)
+  * [Working around PGI OpenACC bugs](#working-around-pgi-openacc-bugs)
+    + [A pointer related compiler bug](#a-pointer-related-compiler-bug)
+  * [Best practices for Fortran pointers in OpenACC](#best-practices-for-fortran-pointers-in-openacc)
+  * [Reporting bugs and packaging kernels for vendors](#reporting-bugs-and-packaging-kernels-for-vendors)
+  * [Investigating the OpenMP Offload Transition](#investigating-the-openmp-offload-transition)
+  * [Documentation](#documentation)
+- [Capabilities delivered](#capabilities-delivered)
+
+
+
 # Executive Summary
 
 The Energy Exascale Earth System Model (E3SM) is a climate simulation code targeting DOE science drivers, which include resolving the water cycle, cryosphere, and biogeochemistry at high resolution. Future climate uncertainties are strongly subject to uncertainties in clouds, which are difficult to represent in traditional cloud parameterizations. In order to explicitly resolve clouds across the whole globe, we would need 22,000 times more computation than we currently require, which is infeasible. However, the Multi-scale Modeling Framework (MMF) approach approximates certain effects of clouds in a global model by explicitly simulating them on a reduced domain. While the MMF approach is less expensive than full cloud resolution, it is still 50-100 times more expensive than the standard E3SM, making it intractable on current computing platforms.
