@@ -4,7 +4,7 @@ A mini app simulating weather-like flows for training in parallelizing accelerat
 
 <img src="https://github.com/mrnorman/miniWeather/blob/master/documentation/images/collision_pt_0700.png" width=800 />
 
-## Hands-on and well-documented training in:
+## Hands-on and well-documented training in parallel computing, including:
 * MPI (C, Fortran, and C++)
 * OpenACC Offload (C and Fortran)
 * OpenMP Threading (C and Fortran)
