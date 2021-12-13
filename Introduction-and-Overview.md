@@ -5,3 +5,5 @@ Welcome to the miniWeather mini app for hands-on training in parallel computatio
 * **Easily debugged**: Simple unit testing is provided for you to at least ensure your mass and total energy changes are within expected bounds.
 * **Diverse**: You can learn in Fortran, C, or C++ -- whichever language you are comfortable in. You can learn MPI, OpenMP CPU threading, OpenACC and OpenMP offload GPU threading, and C++ portability.
 * **Documented and Guided**: Significant effort has gone into guiding you through the hands-on process of parallelizing in various modes and languages as well as documenting what is going on in the code, both with internal comments and external documentation.
+
+In addition to training in parallel programming, miniWeather is well-suited to performance benchmarks and compiler regression testing.
