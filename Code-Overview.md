@@ -34,4 +34,27 @@ The physics, PDEs, and numerical discretization of with miniWeather will be givi
 * `left_rank`, `right_rank`: The rank IDs for neighboring MPI tasks to my left and right in the MPI domain decomposition.
 * `masterproc`: Whether `myrank == 0` or not.
 
+## Brief description of the model grid and indexing strategies
+The miniWeather app uses something called a Finite-Volume method to discretized the PDEs, which, in brief, means that cell averages of the data are evolved using fluxes in and out of the cell. Therefore, in the x-direction, there are `nx` cells in the domain and `nx+1` cell edges. In the z-direction, there are `nz` cells and `nz+1` cell edges.
+
+To facilitate easier boundary conditions and MPI data exchanges in the x-direction, we create two "halo cells" at the left and right of each domain. Halo cells are cells whose data "belongs" to the MPI task to your right and left. Before decomposing over MPI, the two halo cells to your left belong to the right part of your domain, and the two halo cells to your right belong to the left part of your domain, meaning what flows through the right edge of the model comes back into the left edge ("periodic" boundaries).
+
+To facilitate easier boundary conditions in the z-direction, we create two "ghost cells" of data that exists solely to satisfy the solid wall boundary conditions at the top and bottom of the model.
+
+Therefore, you will see a total of `nx+2*hs` cells in the x-direction and `nz+2*hs` cells in the z-direction. All model variables live as cell averages in the same location, which is called a "collocated" or "A-grid" approach. It's simpler than keeping up with variable indices in a staggered-grid approach, making the code simpler to work with.
+
+### Fortran Indexing
+**Cell-averaged `state`**: The x-direction state grid is laid out such that indices `-1` and `0` belong to right-most domain of the MPI task to the left, indices `[1,2,...,nx]` belong to the current MPI task, and indices `nx+1` and `nx+2` belong to the left-most domain of the MPI task to the right. In the z-direction, indices `-1` and `0` are used for model bottom boundary conditions, indices `[1,2,...,nz]` are the physical domain, and indices `nz+1` and `nz+2` are used for model top boundary conditions. The hydrostatic backrgound state variables `hy_*_cells` also use ghost cells in the z-direction and are indexed accordingly.
+
+**Cell-averaged `tend`**: The tendencies do not need halo or ghost cells. Therefore, they are simply indexed as `[1,2,...,nx]` and `[1,2,...nz]` in the x- and z-directions, respectively. 
+
+**Cell-edge `flux`**: The fluxes do not need halo cells or ghost cells. If there are `nx` cells, there are `nx+1` cell edges. Therefore, in the x- and z-directions, there are `nx+1` and `nz+1` cell edges, respectively. These are indexed at indices `[1,2,...nx+1]` and `[1,2,...nz+1]`, respectively.
+
+### C / C++ Indexing
+**Cell-averaged `state`**: The x-direction state grid is laid out such that indices `0` and `1` belong to right-most domain of the MPI task to the left, indices `[hs+0,hs+1,...,hs+nx-1]` belong to the current MPI task, and indices `hs+nx` and `hs+nx+1` belong to the left-most domain of the MPI task to the right, where `hs == 2`. In the z-direction, indices `0` and `1` are used for model bottom boundary conditions, indices `[hs+0,hs+1,...,hs+nz-1]` are the physical domain, and indices `hs+nz` and `hs+nz+1` are used for model top boundary conditions. The hydrostatic backrgound state variables `hy_*_cells` also use ghost cells in the z-direction and are indexed accordingly.
+
+**Cell-averaged `tend`**: The tendencies do not need halo or ghost cells. Therefore, they are simply indexed as `[0,1,...,nx-1]` and `[0,1,,...nz-1]` in the x- and z-directions, respectively. 
+
+**Cell-edge `flux`**: The fluxes do not need halo cells or ghost cells. If there are `nx` cells, there are `nx+1` cell edges. Therefore, in the x- and z-directions, there are `nx+1` and `nz+1` cell edges, respectively. These are indexed at indices `[0,1,...nx]` and `[0,1,...nz]`, respectively.
+
 
