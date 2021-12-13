@@ -1,4 +1,20 @@
-The physics, PDEs, and numerical discretization of with miniWeather will be giving in a separate page. Here, we take a look at how the model's code is setup, what the main model variables are, and the overall workflow of the model code.
+The physics, PDEs, and numerical discretization of with miniWeather will be giving in a separate page. Here, we take a look at how the model's code is setup, what the main model variables are, and the overall flow of the model code.
+
+## Overall Model Flow:
+The miniWeather code uses a traditional Finite-Volume flow:
+
+* Initialize the data
+* For each time step while elapsed time < total simulation time:
+  * For direction 1
+    * For each Runge-Kutta stage (there are three of them):
+      * For each cell edge in the this direction, compute cell-edged flux
+      * For each cell, compute tendencies based on flux divergence across the cell
+  * For direction 2
+    * For each Runge-Kutta stage (there are three of them):
+      * For each cell edge in the this direction, compute cell-edged flux
+      * For each cell, compute tendencies based on flux divergence across the cell
+  * If it's time for output, the output the state
+* Finalize the model
 
 ## Main Data Arrays:
 * `state`: This is the fluid state at the current time step, and it is the only array that persists from one time step to the next. The other four are only used within the calculations to advance the model to the next time step. The fluid state describes the average state over each cell area in the spatial domain. This variable contains four fluid states, which are the traditional mass, momenta, and thermodynamic quantities of most fluid models:
