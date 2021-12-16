@@ -14,5 +14,6 @@ A mini app simulating weather-like flows for training in parallelizing accelerat
 
 ### Author and Contributors
 * Author: Matt Norman (ORNL)
+* Jeff Larkin (Nvidia)
 * Isaac Lyngaas (ORNL)
 
