@@ -57,7 +57,7 @@ For more nodes on Summit, just multiply the `-n` parameter by the number of node
 
 Also, on Summit, it's best to clone the entire repo in `/gpfs` space because the unit tests require writing files, which can only be done in GPFS space.
 
-## Changing the test case, grid size, and output frequency
+## Changing the test case, grid size, output frequency, and total simulation time
 
 You can set the test case, grid size, and / or output frequency through the CMake script you use to build.
 * -DDATA_SPEC=` changes the test case. Choices include:
@@ -66,3 +66,8 @@ You can set the test case, grid size, and / or output frequency through the CMak
   * `DATA_SPEC_GRAVITY_WAVES`: A vertical wind perturbation in a stable atmosphere, leading to gravity waves kind of like you get past the leeward side of a mountain
   * `DATA_SPEC_DENSITY_CURRENT`: A cold bubble crashing into the ground and spinning up eddies as it propagates outward at the surface
   * `DATA_SPEC_INJECTION`: Injecting cold fast air at the top left side of the domain purely to make fun turbulence.
+* `-DNX=`: Number of cells in x-direction (should be 2x that of NZ)
+* `-DNZ=`: Number of cells in z-direction (should be half that of NX)
+* `-DSIM_TIME=`: Amount of time to simulate in seconds
+* `-DOUT_FREQ=`: Number of seconds between outputting the miniWeather model state to NetCDF file.
+
