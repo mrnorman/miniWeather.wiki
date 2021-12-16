@@ -9,6 +9,7 @@ A mini app simulating weather-like flows for training in parallelizing accelerat
 * OpenACC Offload (C and Fortran)
 * OpenMP Threading (C and Fortran)
 * OpenMP Offload (C and Fortran)
+* Fortran do concurrent
 * C++ Portability
   * C++ code works on CPU, Nvidia GPUs (CUDA), AMD GPUs (HIP), and Intel GPUs (SYCL)
 
