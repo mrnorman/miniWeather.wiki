@@ -58,3 +58,52 @@ cmake -DCMAKE_CXX_COMPILER=mpic++                       \
       ..  
 ```
 
+# CPU
+
+## Thatchroof
+
+### Fortran + GNU
+
+```bash
+module load gcc-12.1.0-gcc-11.1.0-g2ai6t2
+cmake -DCMAKE_Fortran_COMPILER=mpif90                                     \
+      -DFFLAGS="-O3 -march=native -mtune=native -ffree-line-length-none -DNO_INFORM -DSINGLE_PREC -I/usr/lib/x86_64-linux-gnu/fortran/gfortran-mod-15"  \
+      -DLDFLAGS="-L/usr/lib/x86_64-linux-gnu -lpnetcdf"                   \
+      -DNX=256                                                            \
+      -DNZ=128                                                            \
+      -DSIM_TIME=250                                                    \
+      -DOUT_FREQ=2000                                                   \
+      ..  
+```
+
+### Fortran + Intel
+
+```bash
+cmake -DCMAKE_Fortran_COMPILER=mpif90               \
+      -DFFLAGS="-O3 -xHost -DNO_INFORM -DSINGLE_PREC -fp-model=fast=2 -fast-transcendentals -I/opt/parallel-netcdf-1.12.0_intel/include"           \
+      -DLDFLAGS="-L/opt/parallel-netcdf-1.12.0_intel/lib -lpnetcdf"                                    \
+      -DOPENMP_FLAGS="-qopenmp"                                                                   \
+      -DNX=256 \  
+      -DNZ=128 \  
+      -DSIM_TIME=250 \  
+      -DOUT_FREQ=500 \   
+      ..  
+```
+
+### Fortran + NVHPC
+
+```bash
+cmake -DCMAKE_Fortran_COMPILER=mpif90               \
+      -DFFLAGS="-O3 -Mfprelaxed -march=native -mtune=native -Mextend -DNO_INFORM -I/opt/parallel-netcdf-1.12.0_nvhpc/include"           \
+      -DLDFLAGS="-L/opt/parallel-netcdf-1.12.0_nvhpc/lib -lpnetcdf"                                    \
+      -DOPENMP_FLAGS="-mp -Minfo=mp"                                                                   \
+      -DOPENACC_FLAGS:STRING="-acc -gpu=cc86,fastmath,loadcache:L1,pinned,unroll,fma,ptxinfo -Minfo=accel"               \
+      -DOPENMP45_FLAGS:STRING="-Minfo=mp -mp=gpu -gpu=cc86,fastmath,loadcache:L1,pinned,unroll,fma,ptxinfo"              \
+      -DDO_CONCURRENT_FLAGS:STRING="-stdpar=gpu -Minfo=stdpar -gpu=cc86,fastmath,loadcache:L2,unroll,fma,ptxinfo" \
+      -DNX=256  \
+      -DNZ=128  \
+      -DSIM_TIME=250\
+      -DOUT_FREQ=500\
+      ..
+```
+
