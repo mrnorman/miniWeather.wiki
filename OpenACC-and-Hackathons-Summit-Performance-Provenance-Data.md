@@ -1,0 +1,37 @@
+# GPU
+## Thatchroof
+**RTX 5000 in single precision only using CUDA release 11.7, V11.7.64 with driver 515.43.04**
+### GNU
+```bash
+module load gcc-12.1.0-gcc-11.1.0-g2ai6t2
+cmake -DCMAKE_Fortran_COMPILER=mpif90                                     \
+      -DOPENMP_FLAGS="-fopenmp"                                           \   
+      -DOPENACC_FLAGS="-fopenacc -ffast-math -foffload=nvptx-none=\"-lm -O3 -ffast-math -DSINGLE_PREC -march=sm_80 -moptimize\" -fopenacc-dim=16384:1:128 -DSINGLE_PREC -fopt-info-omp" \
+      -DOPENMP45_FLAGS="-fopenmp -ffast-math -foffload=nvptx-none=\"-lm -O3 -latomic -ffast-math -DSINGLE_PREC -march=sm_80 -moptimize\" -DSINGLE_PREC -fopt-info-omp"                  \
+      -DFFLAGS="-O3 -march=native -mtune=native -ffree-line-length-none -DNO_INFORM -DSINGLE_PREC -I/usr/lib/x86_64-linux-gnu/fortran/gfortran-mod-15"  \
+      -DLDFLAGS="-L/usr/lib/x86_64-linux-gnu -lpnetcdf"                   \   
+      -DNX=2048                                                           \   
+      -DNZ=1024                                                           \
+      -DSIM_TIME=10                                                     \
+      -DOUT_FREQ=20                                                     \
+      ..  
+```
+
+### NVHPC
+
+```bash
+export OMPI_FC=nvfortran
+# Version 22.5.0
+cmake -DCMAKE_Fortran_COMPILER=mpif90               \
+      -DFFLAGS="-O3 -march=native -mtune=native -Mextend -DNO_INFORM -DSINGLE_PREC -I/opt/parallel-netcdf-1.12.0_nvhpc/include"           \
+      -DLDFLAGS="-L/opt/parallel-netcdf-1.12.0_nvhpc/lib -lpnetcdf"                                    \
+      -DOPENMP_FLAGS="-mp -Minfo=mp"                                                                   \
+      -DOPENACC_FLAGS:STRING="-acc -gpu=cc86,fastmath,loadcache:L1,pinned,unroll,fma,ptxinfo -Minfo=accel"               \
+      -DOPENMP45_FLAGS:STRING="-Minfo=mp -mp=gpu -gpu=cc86,fastmath,loadcache:L1,pinned,unroll,fma,ptxinfo"              \
+      -DDO_CONCURRENT_FLAGS:STRING="-stdpar=gpu -Minfo=stdpar -gpu=cc86,fastmath,loadcache:L2,unroll,fma,ptxinfo" \
+      -DNX=2048 \  
+      -DNZ=1024 \
+      -DSIM_TIME=10 \  
+      -DOUT_FREQ=20 \
+      ..
+```
